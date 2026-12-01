@@ -29,6 +29,7 @@ Build on these rather than the raw upstream images:
 
 - [defra-docker-node](https://github.com/DEFRA/defra-docker-node) - Node.js (`defradigital/node` and `defradigital/node-development`)
 - [defra-docker-dotnetcore](https://github.com/DEFRA/defra-docker-dotnetcore) - .NET (`defradigital/dotnetcore` and `defradigital/dotnetcore-development`)
+- [defra-docker-python](https://github.com/DEFRA/defra-docker-python) - Python (`defradigital/python` and `defradigital/python-development`)
 
 Always pin the base image version. Never depend on `latest`, as an unpinned tag makes builds non-reproducible and can pull in unexpected changes.
 
