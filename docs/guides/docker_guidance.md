@@ -63,6 +63,16 @@ The rules that apply whichever runtime you use are:
 
 ## Docker Compose
 
+Use Compose for running containers locally and on build agents, even for a single service. It gives you one declarative, version-controlled definition of how to build and run the service rather than a long `docker run` command to remember.
+
+Use Compose to:
+
+- run backing dependencies (databases, caches, message brokers, emulators) alongside an application running on the host
+- run the full stack locally, including the application container, to check it behaves as it will when deployed
+- stand up a multi-service environment in CI, for example for end-to-end or contract tests
+
+For integration tests that only need a dependency started and stopped per test run, prefer [Testcontainers](#running-tests) over a test-specific Compose file.
+
 Use a single `compose.yaml` per repository. Older services may split configuration across many files (`docker-compose.override.yaml`, `docker-compose.test.yaml`, `docker-compose.test.watch.yaml`, and so on), which drift out of sync and are hard to reason about. Compose v2 profiles remove the need for most of these.
 
 ### One file with profiles
