@@ -103,4 +103,4 @@ This is the check that makes all the standards above verifiable. If it is not wr
 
 ## Status
 
-This standard was formally adopted August 2026.
+This standard was formally adopted December 2026.
