@@ -77,7 +77,9 @@ The configuration needed to do this is committed to the repository. It is not so
 
 A developer can start the service and exercise its main paths without live credentials, production secrets or access to a protected system.
 
-Some integrations, such as a third-party identity provider, genuinely cannot be exercised without real credentials. That is an accepted exception rather than the standard: it is kept to the specific flow that needs it, it is documented, and the rest of the service still runs without it. See [managing application credentials](../guides/application_credentials.md).
+Where there are integrations with third party services, they should be mocked or stubbed out for local development whenever possible, so that the service can be exercised without requiring real credentials or access to the live service.
+
+When it is not possible to mock or stub out a dependency, and the service genuinely cannot be exercised without real credentials, that is an accepted exception rather than the standard: it is kept to the specific flow that needs it, it is documented, and the rest of the service still runs without it. Credentials must be kept secure by following the guidance in [managing application credentials](../guides/application_credentials.md).
 
 Secrets are never committed. Repositories provide an example configuration file with safe defaults.
 
