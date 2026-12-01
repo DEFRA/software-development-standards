@@ -10,6 +10,7 @@ Every service must be straightforward to run and test on a developer machine. Th
 - **Debugging matters more than setup.** Setup happens once. The inner loop happens multiple times a day.
 - **Confidence in tests.** If tests can only be run in a pipeline, they get run less, and failures are diagnosed from logs instead of a debugger.
 - **Reducing "works on my machine".** Differences between developer machines cost time that is hard to attribute and easy to repeat.
+- **Security.** Local development setups must not compromise the security of the developer machine or the service. Secrets should be managed securely, and any local provisioning of dependencies should follow best practices to avoid exposing sensitive data.
 
 ## Terminology
 
@@ -32,11 +33,13 @@ Teams must not constrain their local development setup to a specific device or o
 
 Only work directly on the Windows filesystem when it is unavoidable, for example a technology that does not work through WSL such as .NET Framework.
 
+It is accepted that some technology stacks such as UiPath, Power Apps Studio and .NET Framework have specific local development requirements that may not fully align with the Linux-like environment approach. In such cases, teams should document these requirements clearly and provide guidance for setting up the necessary environment.
+
 ### Dependencies are provisioned, not installed by hand
 
 Wherever it is possible to do so, databases, caches, message brokers and similar dependencies are provisioned automatically, normally as containers, rather than installed and configured by hand on each developer machine.
 
-Some dependencies cannot be run this way, and instead need a local install or a dedicated cloud instance. That is not the standard we are aiming for, it is an accepted exception where automatic provisioning is genuinely unavoidable.
+Some dependencies cannot be run this way, and instead need a local install or a dedicated cloud instance. That is not the standard we are aiming for, it is an accepted exception where automatic provisioning is genuinely unavoidable.  For example, where a database cannot be containerized due to licensing restrictions or lack of available emulator.
 
 The only things a developer should have to install to meet the standard are the language runtime, a container runtime, an editor and standard command line tooling.
 
