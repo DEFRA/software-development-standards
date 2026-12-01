@@ -41,6 +41,7 @@ The detail that depends on the runtime lives in the README of each base image re
 | --- | --- |
 | Node.js | [defra-docker-node README](https://github.com/DEFRA/defra-docker-node#building-a-service-on-these-images) and [`examples/`](https://github.com/DEFRA/defra-docker-node/tree/main/examples) |
 | .NET | [defra-docker-dotnetcore README](https://github.com/DEFRA/defra-docker-dotnetcore#building-a-service-on-these-images) and [`example/`](https://github.com/DEFRA/defra-docker-dotnetcore/tree/main/example) |
+| Python | [defra-docker-python README](https://github.com/DEFRA/defra-docker-python) and [`examples/`](https://github.com/DEFRA/defra-docker-python/tree/main/examples) |
 
 They cover:
 
