@@ -426,7 +426,7 @@ Choose this when parity matters more than iteration speed: many awkward dependen
 
 Make the trade explicit in the README, and invest in the debugging setup, because that is where the cost lands.
 
-The mechanics are in the [Docker guidance](docker_guidance.md): the multi-stage image with a `development` target, bind mounting source for reload, isolating compose projects so parallel work does not collide, and the attach configuration needed to debug a process inside a container. The [container standards](../standards/container_standards.md) set out what a Defra image must do.
+The mechanics are in the [Docker guidance](docker_guidance.md), which links to the Dockerfile guidance in each base image repository: the multi-stage image with a `development` target, bind mounting source for reload, and the attach configuration needed to debug a process inside a container. The guide itself covers isolating compose projects so parallel work does not collide. The [container standards](../standards/container_standards.md) set out what a Defra image must do.
 
 Four things are worth calling out here, because they are specific to using containers as your inner loop rather than as a deployment artifact.
 

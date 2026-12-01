@@ -31,91 +31,34 @@ Build on these rather than the raw upstream images:
 - [defra-docker-dotnetcore](https://github.com/DEFRA/defra-docker-dotnetcore) - .NET (`defradigital/dotnetcore` and `defradigital/dotnetcore-development`)
 - [defra-docker-python](https://github.com/DEFRA/defra-docker-python) - Python (`defradigital/python` and `defradigital/python-development`)
 
-Always pin the base image version. Never depend on `latest`, as an unpinned tag makes builds non-reproducible and can pull in unexpected changes.
+Always pin the base image version and never depend on `latest`. Enable Dependabot for the `docker` ecosystem so version bumps arrive as pull requests. The READMEs linked above explain how, including a caveat about `ARG` in `FROM` lines.
 
-## Multi stage builds
+## Dockerfile guidance for each base image
 
-Dockerfiles should implement multi stage builds so that different stages can be targeted for specific purposes. A production image does not need dev dependencies, test files, or a watch command, whereas a development image does.
+The detail that depends on the runtime lives in the README of each base image repository, next to the example Dockerfile it describes, so that it changes in step with the images:
 
-The example below uses the Defra Node.js base image. It has two stages: `development` (used locally, with dev dependencies and hot reload) and `production` (the lean deployable artifact).
+| Runtime | Guidance and example Dockerfile |
+| --- | --- |
+| Node.js | [defra-docker-node README](https://github.com/DEFRA/defra-docker-node#building-a-service-on-these-images) and [`examples/`](https://github.com/DEFRA/defra-docker-node/tree/main/examples) |
+| .NET | [defra-docker-dotnetcore README](https://github.com/DEFRA/defra-docker-dotnetcore#building-a-service-on-these-images) and [`example/`](https://github.com/DEFRA/defra-docker-dotnetcore/tree/main/example) |
 
-```dockerfile
-ARG PARENT_VERSION=3.1.1-node24.18.0
-ARG PORT=3000
-ARG PORT_DEBUG=9229
+They cover:
 
-FROM defradigital/node-development:${PARENT_VERSION} AS development
+- multi-stage builds with `development` and `production` targets
+- pinning the base image version, and Dependabot
+- running as a non-root user
+- read-only application files in the production stage (and why not in the development stage)
+- `.dockerignore`
+- bind mounting source for reload
+- attaching a debugger to a process in a container
 
-ENV TZ="Europe/London"
+The rules that apply whichever runtime you use are:
 
-ARG PORT
-ARG PORT_DEBUG
-ENV PORT=${PORT}
-EXPOSE ${PORT} ${PORT_DEBUG}
-
-COPY --chown=node:node package*.json ./
-RUN npm ci
-COPY --chown=node:node . .
-
-CMD [ "npm", "run", "dev" ]
-
-FROM defradigital/node:${PARENT_VERSION} AS production
-
-ENV TZ="Europe/London"
-
-USER root
-
-COPY --from=development --chown=root:root /home/node/package*.json ./
-COPY --from=development --chown=root:root /home/node/src/ ./src/
-
-RUN npm ci --omit=dev
-
-# Remove write permissions from application files
-RUN chmod -R a-w /home/node
-
-USER node
-
-ARG PORT
-ENV PORT=${PORT}
-EXPOSE ${PORT}
-
-CMD [ "node", "." ]
-```
-
-Notes on this example:
-
-- **Pin the base image** with `ARG PARENT_VERSION` and use the same version for both stages. `3.1.1-node24.18.0` is the current Node 24 (LTS) Defra base at the time of writing. Check [defra-docker-node](https://github.com/DEFRA/defra-docker-node) for the latest.
-- **Use `npm ci`, not `npm install`.** `npm ci` installs exactly what is in `package-lock.json`, giving reproducible builds. Use `npm ci --omit=dev` in production to exclude dev dependencies.
-- **Set `ENV TZ`** so container timestamps match the expected timezone.
-
-## Security best practices
-
-### Run as a non-root user
-
-Containers must run as a non-root user. The Defra base images provide a `node` user (and a `dotnet` user for .NET). Switch to it with `USER node` before the container's `CMD` runs so the process has the least privilege it needs.
-
-### File ownership and write permissions
-
-Security scanners such as SonarQube flag application files that the running user can write to (see [SonarSource rule S6504](https://rules.sonarsource.com/docker/type/Security%20Hotspot/RSPEC-6504/)). A running process should not be able to modify its own application code, as this reduces the impact of a compromised process.
-
-`COPY --chown=node:node` makes the running `node` user the owner, which grants write access. `COPY` also preserves the source file permissions, so changing ownership alone does not reliably remove write access. To guarantee read-only application files in the **production** stage:
-
-1. Copy files as `root` with `COPY --chown=root:root`.
-2. Explicitly remove write permissions with `RUN chmod -R a-w /home/node`.
-3. Switch to the non-root user with `USER node`.
-
-Because the `node` user neither owns the files nor has write permission, the application code is read-only at runtime. This is preferable to `chmod 755`, which still leaves the owner able to write.
-
-```dockerfile
-COPY --from=development --chown=root:root /home/node/src/ ./src/
-RUN npm ci --omit=dev
-RUN chmod -R a-w /home/node
-USER node
-```
-
-> **Apply read-only ownership to the production stage only.** In the `development` stage keep `COPY --chown=node:node` and do **not** run `chmod -R a-w`. Watch mode, tests, and coverage reports all need to write to the container filesystem, so a read-only development image breaks the inner loop. Scanners may flag the development stage for the missing `chmod`; that is acceptable for a local-only image.
-
-> **Some processes legitimately need to write at runtime.** A service might write to a mounted `tmp` directory or a cache such as `node_modules/.cache`. Where this is required, define and secure those specific writable locations (for example a dedicated mounted volume) rather than making the whole application tree writable. Consider whether your service has this need before applying blanket read-only permissions.
+- **Use multi-stage builds.** A production image does not need dev dependencies, test files or a watch command, whereas a development image does.
+- **Run as a non-root user.** Containers are not trust boundaries.
+- **Make application files read-only in the production stage.** A running process should not be able to modify its own code. Leave the development stage writable.
+- **Have a `.dockerignore`.** It is a security control as well as an optimisation. At a minimum exclude `.git`, `.env`, local dependency and build output, and test files that are not needed in the image.
+- **Set `TZ`** so container timestamps match the expected timezone.
 
 ## Docker Compose
 
@@ -209,6 +152,15 @@ Give each dependency a `healthcheck` and make the app `depends_on` it with `cond
       retries: 5
 ```
 
+Where a service is a one-off script that must finish before another service starts (for example a database migration), use `condition: service_completed_successfully` instead:
+
+```yaml
+  my-service:
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+```
+
 ### Set image and container names
 
 If you do not set an image or container name, Compose derives one from the project and service names, which can be unpredictable. Set them explicitly where you need to reference the container later:
@@ -258,16 +210,9 @@ Do not expose ports on containers used only in CI, as they may conflict with por
 
 ### Bind mount source for reload
 
-Where the application itself runs in a container during development, mount the source you want watched so changes are picked up without a rebuild:
+Where the application itself runs in a container during development, mount only the source you want watched so changes are picked up without a rebuild. Do not bind `node_modules` (or `bin` and `obj` for .NET), because the host and the image can hold different platform binaries. A rebuild is still needed when dependencies change. That is the main cost of running the application in a container, and it is worth being upfront about it when choosing an approach.
 
-```yaml
-volumes:
-  - ./src:/home/node/src
-```
-
-Bind only what needs watching. Do not bind `node_modules`, because the host and the image can hold different platform binaries, and there is no value in binding files such as a `README`.
-
-A rebuild is still needed when dependencies change. That is the main cost of running the application in a container, and it is worth being upfront about it when choosing an approach.
+The mount target depends on the working directory set by the base image. See the [Node.js](https://github.com/DEFRA/defra-docker-node#bind-mount-source-for-reload) and [.NET](https://github.com/DEFRA/defra-docker-dotnetcore#bind-mount-source-for-reload) READMEs.
 
 ### Preserving database volumes
 
@@ -275,21 +220,7 @@ Integration tests that run against a containerised database write and delete dat
 
 ### .dockerignore
 
-A `.dockerignore` file prevents local files being copied into an image during build. This keeps images small and avoids copying artifacts such as `node_modules`, local `.env` files, and test files.
-
-For a typical Node.js service:
-
-```
-node_modules
-Dockerfile
-.dockerignore
-.git
-.env
-coverage
-**/*.test.js
-LICENCE
-README.md
-```
+Every service should have a `.dockerignore`. It is a security control as well as an optimisation, and keeps `.git`, `.env`, local dependencies and build output out of the image. See the [Node.js](https://github.com/DEFRA/defra-docker-node#dockerignore) and [.NET](https://github.com/DEFRA/defra-docker-dotnetcore#dockerignore) READMEs for the minimum contents and an example.
 
 ## Running tests
 
@@ -299,80 +230,18 @@ Tests need a running Docker daemon, but do not need `docker compose up` first.
 
 See the [local development patterns guide](local_development_patterns.md) for the full pattern, including container lifecycle, database migrations and wait strategies.
 
-## Debugging in VS Code
+## Debugging in a container
 
 Where the application runs on the host, debug it directly with a normal launch configuration. Where you need to debug a process running inside a container, use an attach configuration.
 
 Commit debug configurations to `.vscode/launch.json` so they work from a clean clone. Working out an attach configuration individually is the main reason developers stop using a debugger on container-first services.
 
-### Attach to a Node process in a running container
+The configuration depends on the runtime, so it is documented with the base images:
 
-The container must run the app with the inspector enabled and bound to all interfaces (`node --inspect=0.0.0.0`) on the debug port exposed in the Compose file. Bound to `127.0.0.1`, it will not accept a connection from the host.
+- **Node.js**: the inspector must be bound to all interfaces (`node --inspect=0.0.0.0`) and `localRoot`/`remoteRoot` must map correctly. See [Debugging in VS Code](https://github.com/DEFRA/defra-docker-node#debugging-in-vs-code).
+- **.NET**: debug with `vsdbg`, which is already installed in `defradigital/dotnetcore-development`. See [Debugging in a Linux container](https://github.com/DEFRA/defra-docker-dotnetcore#debugging-in-a-linux-container) for VS Code and Visual Studio.
 
-```json
-{
-  "name": "Docker: Attach",
-  "type": "node",
-  "request": "attach",
-  "restart": true,
-  "port": 9229,
-  "localRoot": "${workspaceFolder}",
-  "remoteRoot": "/home/node",
-  "skipFiles": [
-    "<node_internals>/**",
-    "**/node_modules/**"
-  ]
-}
-```
-
-`restart: true` reattaches the debugger when watch mode restarts the app. `localRoot` and `remoteRoot` map a breakpoint in the editor to a line inside the container; get them wrong and breakpoints silently never bind.
-
-When running several services together, give each a unique host debug port (for example 9229, 9230, 9231) mapped to the container's inspector port, so you can attach to more than one at a time.
-
-## Debugging .NET in a Linux container
-
-.NET services running in Linux containers are debugged with the `vsdbg` remote debugger. `vsdbg` is not part of the .NET SDK, so it must be present in the image. The Defra .NET development base image ([defra-docker-dotnetcore](https://github.com/DEFRA/defra-docker-dotnetcore)) already installs it (at `/vsdbg`), so services built on `defradigital/dotnetcore-development` do not need to add it. This remains the case for .NET 10. If you build on the plain Microsoft SDK image instead, install it yourself in the development stage:
-
-```dockerfile
-ADD https://aka.ms/getvsdbgsh /tmp/getvsdbgsh
-RUN /bin/sh /tmp/getvsdbgsh -v latest -l /vsdbg && rm /tmp/getvsdbgsh
-```
-
-### VS Code
-
-```json
-{
-  "name": ".NET Core Docker Attach",
-  "type": "coreclr",
-  "request": "attach",
-  "processId": "${command:pickRemoteProcess}",
-  "pipeTransport": {
-    "pipeProgram": "docker",
-    "pipeArgs": ["exec", "-i", "my-service-container"],
-    "debuggerPath": "/vsdbg/vsdbg",
-    "pipeCwd": "${workspaceRoot}",
-    "quoteArgs": false
-  },
-  "sourceFileMap": {
-    "/home/dotnet": "${workspaceFolder}"
-  }
-}
-```
-
-### Visual Studio
-
-Visual Studio does not integrate with the WSL filesystem, so WSL users must clone the repository in Windows to debug using Visual Studio. Set the following git configuration to preserve line endings:
-
-```bash
-git config --global core.autocrlf input
-```
-
-1. Start the container with `docker compose up --build`.
-2. In Visual Studio, select `Debug -> Attach to process`.
-3. Select `Docker (Linux Container)` for connection type.
-4. Enter the container name in connection target.
-5. Select the process matching the running application.
-6. Select `Managed (.NET Core for Unix)` code type.
+When running several services together, give each a unique host debug port (for example 9229, 9230, 9231) mapped to the container's debug port, so you can attach to more than one at a time.
 
 ## Windows Git Bash
 
@@ -408,5 +277,6 @@ docker() {
 - [container standards](../standards/container_standards.md) - Defra container requirements
 - [defra-docker-node](https://github.com/DEFRA/defra-docker-node) - Defra Node.js base images
 - [defra-docker-dotnetcore](https://github.com/DEFRA/defra-docker-dotnetcore) - Defra .NET base images
+- [defra-docker-python](https://github.com/DEFRA/defra-docker-python) - Defra Python base images
 - [Docker Compose documentation](https://docs.docker.com/compose/)
 - [Testcontainers](https://testcontainers.com/)
