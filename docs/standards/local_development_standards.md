@@ -10,7 +10,7 @@ Every service must be straightforward to run and test on a developer machine. Th
 - **Debugging matters more than setup.** Setup happens once. The inner loop happens multiple times a day.
 - **Confidence in tests.** If tests can only be run in a pipeline, they get run less, and failures are diagnosed from logs instead of a debugger.
 - **Reducing "works on my machine".** Differences between developer machines cost time that is hard to attribute and easy to repeat.
-- **Security.** Local development setups must not compromise the security of the developer machine or the service. Secrets should be managed securely, and any local provisioning of dependencies should follow best practices to avoid exposing sensitive data.
+- **Security.** Local development setups must not weaken the security of the developer machine, expose secrets or bring untrusted software into the service. Secrets and personal data are handled as set out in the [open code and data protection standards](open_code_data_protection_standards.md), and dependencies used locally come from trusted, pinned sources.
 
 ## Terminology
 
@@ -42,6 +42,8 @@ Wherever it is possible to do so, databases, caches, message brokers and similar
 Some dependencies cannot be run this way, and instead need a local install or a dedicated cloud instance. That is not the standard we are aiming for, it is an accepted exception where automatic provisioning is genuinely unavoidable.  For example, where a database cannot be containerized due to licensing restrictions or lack of available emulator.
 
 The only things a developer should have to install to meet the standard are the language runtime, a container runtime, an editor and standard command line tooling.
+
+Container images for dependencies come from trusted sources, such as official images, verified publishers or Defra base images, and are pinned to a specific version rather than `latest`. Emulators and stubs come from trusted, maintained sources. Provisioned dependencies are part of the supply chain, even if they never reach production.
 
 Manual installation is high friction, drifts between machines, and is a common cause of support demand.
 
@@ -81,7 +83,7 @@ Where there are integrations with third party services, they should be mocked or
 
 When it is not possible to mock or stub out a dependency, and the service genuinely cannot be exercised without real credentials, that is an accepted exception rather than the standard: it is kept to the specific flow that needs it, it is documented, and the rest of the service still runs without it. Credentials must be kept secure by following the guidance in [managing application credentials](../guides/application_credentials.md).
 
-Secrets are never committed. Repositories provide an example configuration file with safe defaults.
+Secrets are never committed, including to private repositories, which are not a [secret store](open_code_data_protection_standards.md#a-private-repository-is-not-a-secret-store). Repositories provide an example configuration file with safe defaults.
 
 ### The local development approach is a deliberate, recorded choice
 
@@ -93,6 +95,8 @@ Two things are recorded: where the application runs and where its dependencies c
 
 Following the README from a fresh clone results in a working service. Setup steps are repeatable and safe to run again.
 
+Dependencies are installed from the committed lock file, for example with `npm ci`, so every developer gets the same, reviewed versions. Setup steps do not pipe a script downloaded from the internet straight into a shell.
+
 Any setup that cannot be scripted is listed explicitly in the prerequisites, and the list is kept short.
 
 ### The README explains how to run and test the service
@@ -100,6 +104,16 @@ Any setup that cannot be scripted is listed explicitly in the prerequisites, and
 Every repository documents how to run the service in development and how to run its tests, as required by the [README standards](readme_standards.md).
 
 This is the check that makes all the standards above verifiable. If it is not written down, it does not count.
+
+## Related standards and guidance
+
+- [Local development patterns](../guides/local_development_patterns.md)
+- [Security standards](security_standards.md)
+- [Open code and data protection standards](open_code_data_protection_standards.md)
+- [Container standards](container_standards.md)
+- [README standards](readme_standards.md)
+- [Managing application credentials](../guides/application_credentials.md)
+- [GitHub Copilot](../guides/github_copilot.md)
 
 ## Status
 

@@ -78,6 +78,19 @@ This includes, but is not limited to:
 
 Store secrets in a cloud secret store, such as AWS Secrets Manager, Azure Key Vault or the Core Delivery Platform secrets mechanism. Follow the [managing application credentials guide](../guides/application_credentials.md) for how your application should read them.
 
+#### A private repository is not a secret store
+
+Making a repository private does not make it a safe place for secrets. This includes dedicated "config" or "secrets" repositories set up to hold `.env` files, connection strings, application settings or Helm values for other services.
+
+A private repository is not a secret store because:
+
+- access is broad and changes over time, including organisation owners, administrators, integrations and anyone added later
+- it is cloned and forked to developer machines and CI runners, and those copies are outside your control
+- commit history keeps every value, even after it is deleted or rotated
+- its visibility can be changed to public by mistake, or when the code is later opened
+- it has no per-secret access control, audit of who read a value, expiry or rotation
+- if a user's device is compromised, secrets stored in the repository can be exposed
+
 Secrets must:
 
 - be scoped to the minimum access needed (least privilege)
