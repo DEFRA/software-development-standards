@@ -161,6 +161,12 @@ Give each dependency a `healthcheck` and make the app `depends_on` it with `cond
       interval: 10s
       timeout: 10s
       retries: 5
+
+  my-service:
+    image: my-service
+    depends_on:
+      postgres:
+        condition: service_healthy
 ```
 
 Where a service is a one-off script that must finish before another service starts (for example a database migration), use `condition: service_completed_successfully` instead:
