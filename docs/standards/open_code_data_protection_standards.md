@@ -57,6 +57,15 @@ Pseudonymised and tokenised data is still personal data under UK GDPR and must b
 
 Synthetic test data should be committed alongside the tests that use it, so tests are repeatable.
 
+Teams must document how their test data has been created or obfuscated, and keep this documentation in the repository, for example in a README next to the test data. It should state:
+
+- where the data came from, such as generated synthetic data, data injected from a secure store, or data derived from real data
+- the method used, such as a data generation library, masking, tokenisation, pseudonymisation or anonymisation
+- which fields were generated, changed or removed, and any reserved values used
+- how to regenerate or refresh the data
+
+The documentation must not contain real values, or any lookup tables, mappings or keys that could be used to re-identify individuals or businesses. Keep it up to date when the test data or the way it is produced changes.
+
 ### Never commit secrets or credentials
 
 Secrets and credentials must never be committed to a repository, even temporarily or in a private repository.
