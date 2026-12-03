@@ -108,36 +108,64 @@ Use it deliberately to support delivery. It is not an unlimited exploratory tool
 
 ## Getting the most from the models
 
-Model choice and settings have a large effect on quality, speed and cost. Tuning them is the single biggest thing you can do to work efficiently.
+Model and effort choices have a large effect on quality, speed and cost. Tuning them is the single biggest thing you can do to work efficiently.
 
-### Choose the right model
+### Copilot Fusion
 
-**If in doubt, use "Auto".** It automatically picks a suitable model for your task based on availability and complexity, and on paid plans it qualifies for a discount on model costs. It's a safe default for almost everything you do.
+**If in doubt, use Copilot Fusion.** Fusion has replaced "Auto" in the model picker. It is not a single model, but a system that chooses which models to use for each request and how to combine them, then returns one final response. You no longer need to switch models as a task moves between simple and hard steps.
 
-For times you want to pick deliberately, here's what each model is best at:
+For each prompt, Fusion picks one of three execution patterns:
 
-| Model | Best for | Avoid for (use instead) | Notes |
+- **Single.** One model completes the task, just like picking a model yourself.
+- **Cascade.** An efficient model drafts a solution, and a judge either accepts it or escalates to a stronger model.
+- **Critique.** One model drafts a response while several others critique it in parallel, and the draft is revised using their combined feedback.
+
+Fusion only adds extra model calls when a task warrants them, so a simple question is not reviewed by models it does not need. You are billed for each model Fusion uses at that model's normal rate, with no separate charge for Fusion itself. See [GitHub's Copilot Fusion documentation](https://docs.github.com/en/copilot/concepts/models/copilot-fusion) for full details.
+
+### Choose the right Fusion effort level
+
+When you select Copilot Fusion, you also choose an effort level. This is the main lever you have over quality, speed and cost.
+
+| Effort level | Use for | Cost and speed |
+| --- | --- | --- |
+| **Standard** | Everyday work: questions, explanations, small and medium changes. Use it by default. | Lowest. Fusion selects one model for each task. |
+| **High** | Substantial, well-scoped coding tasks, such as fixing a complex bug or making a change across several files | Higher. Fusion may add review steps, which take longer and use more credits. |
+| **Max** | Genuinely hard problems that need the deepest reasoning and most thorough analysis | Highest. Reserve it for work where a better answer clearly justifies the extra cost. |
+
+Start on Standard and step up only when the task needs it. Step back down once the hard part is done.
+
+### Getting the best out of Fusion
+
+- **Give it a well-scoped task with a clear definition of done.** Cascade and critique work best when the reviewing models can judge the result against something concrete, such as acceptance criteria, an example to follow or a test command to run. For larger work, agree the approach in [Plan mode](#using-plan-mode) first.
+- **Keep one conversation per task.** Fusion keeps your main conversation on the same model wherever possible so it benefits from cached context. Start a fresh chat for a new task rather than carrying old context forward. See [keep conversation history clean](#keep-conversation-history-clean).
+- **Check which models were used.** Hover over the effort level name below a response to see the models involved. If simple prompts are regularly escalated to expensive models, drop to a lower effort level or tighten the prompt.
+- **Review every change before you commit.** If Fusion discards a draft, any file edits that draft already made in your workspace are not undone automatically.
+- **Keep context lean.** Fusion has no context window of its own. The window it shows is a conservative figure based on the smallest model it may use, so attaching unnecessary files reaches that limit sooner.
+- **Use custom agents for delegation.** Fusion works separately from subagents and does not start them. If you want work split across specialist agents, use [custom agents](#custom-agents-skills-and-prompts).
+
+### When to pick a model yourself
+
+Pick an individual model only when you need a specific capability, consistent behaviour across a series of tasks, or a predictable cost profile. Here's what each model family is best at:
+
+| Model family | Best for | Avoid for (use instead) | Notes |
 | --- | --- | --- | --- |
-| **Auto** | Everyday tasks, or whenever you're unsure | Nothing, it's always a safe choice | Automatically balances quality, speed and cost; discounted credit usage on paid plans |
-| **Claude Opus** | Deep reasoning, hard bugs, complex multi-file refactors, architecture decisions | Trivial edits and quick questions (use Haiku, GPT mini or MAI Code 1 Flash) | Anthropic's most capable model, but also the slowest and most expensive, so reserve it for genuinely hard problems |
-| **Claude Sonnet** | General-purpose coding and agentic, multi-step tasks, balanced everyday work | Very complex architecture-level reasoning (use Opus), trivial one-liners (use Haiku) | A strong all-round default with a good balance of quality and cost |
-| **GPT Codex** | Agentic software engineering: features, tests, debugging and refactors, especially work with heavy tool use | Casual questions and documentation-only tasks | Purpose-built for coding agent workflows |
+| **Claude Opus** | Deep reasoning, hard bugs, complex multi-file refactors, architecture decisions | Trivial edits and quick questions (use Haiku, GPT Luna or MAI Code Flash) | Anthropic's most capable model, but also the slowest and most expensive, so reserve it for genuinely hard problems |
+| **Claude Sonnet** | General-purpose coding and agentic, multi-step tasks, balanced everyday work | Very complex architecture-level reasoning (use Opus), trivial one-liners (use Haiku) | A strong all-round choice with a good balance of quality and cost |
 | **Claude Haiku** | Fast, lightweight tasks: small functions, syntax questions, quick explanations, prototyping | Complex reasoning and large refactors (use Opus or Sonnet) | The fastest and cheapest Claude model, good for high-frequency small requests |
-| **GPT mini** | A reliable default for everyday coding and writing, and lighter debugging or reasoning | Deep architecture-level reasoning (use Opus or Sonnet), heavy multi-tool agent work (use Codex) | Good cost and quality balance, works well across languages |
-| **MAI Code 1 Flash** | Fast, adaptive everyday coding, strong instruction-following, multi-turn development workflows | Long, complex reasoning chains and large-scale refactors (use Opus or Sonnet) | Fast and concise, and continuously improving |
+| **MAI Code** | Fast, adaptive everyday coding, strong instruction-following, multi-turn development workflows | Long, complex reasoning chains and large-scale refactors (use Opus or Sonnet) | Microsoft's coding family. The Flash variants are fast and concise; MAI Code 2 handles heavier work |
 
 Model names and their exact strengths change often. The models made available to Defra are periodically reviewed by Principal Developers, who add new models and remove outdated ones as the landscape evolves. See [GitHub's AI model comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison) for the current, detailed picture. If a model you rely on has been removed, or you would like a new one made available, raise it in the [#github-support](https://defra-digital.slack.com/archives/C015VCNLKFE) Slack channel.
 
 ### Other settings
 
-- **Match Thinking Effort to the task.** Lower it for simple edits, raise it for hard reasoning problems.
+- **Match Thinking Effort to the task when you pick a model yourself.** Lower it for simple edits, raise it for hard reasoning problems. Fusion sets reasoning effort for each step automatically, so with Fusion use the [effort level](#choose-the-right-fusion-effort-level) instead.
 - **Reduce Context Size for simple tasks.** A large context window is rarely needed for a small, local change.
 - **Attach only relevant files.** More context is not better. It costs more and can dilute the answer.
 - **Monitor context window usage.** The chat input's context window control shows a visual fill indicator for how much of the model's context window is in use, and hovering over it reveals the exact token count and the session's credit cost. The window compacts automatically as it fills, or you can trigger compaction yourself with the `/compact` command or "Compact Conversation" in the control. See VS Code's guide to [monitoring context window usage](https://code.visualstudio.com/docs/chat/copilot-chat-context#_monitor-context-window-usage).
 - **Check your own usage.** Your GitHub profile settings ([github.com/settings/copilot](https://github.com/settings/copilot)) show your individual premium request and usage figures, so you can see how your habits track over time.
 - **Use instructions and skills** (see below) so you do not have to re-explain your standards every time.
 
-> **Sustainability note.** Picking a lighter model, lowering Thinking Effort and trimming context are the most effective ways to cut token use. Using Opus for a one-line change wastes shared credits and delivers no better result than Haiku, GPT mini or MAI Code 1 Flash.
+> **Sustainability note.** Copilot Fusion on Standard, with lean context, is the most efficient default: it only calls stronger models when a task needs them. High and Max add extra model calls and use more shared credits, so reserve them for work that genuinely benefits. If you pick a model yourself, using Opus for a one-line change wastes credits and delivers no better result than Haiku, GPT Luna or MAI Code Flash.
 
 ## Using Plan mode
 
