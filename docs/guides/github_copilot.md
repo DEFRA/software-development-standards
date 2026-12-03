@@ -149,10 +149,10 @@ Pick an individual model only when you need a specific capability, consistent be
 
 | Model family | Best for | Avoid for (use instead) | Notes |
 | --- | --- | --- | --- |
-| **Claude Opus** | Deep reasoning, hard bugs, complex multi-file refactors, architecture decisions | Trivial edits and quick questions (use Haiku, GPT Luna or MAI Code Flash) | Anthropic's most capable model, but also the slowest and most expensive, so reserve it for genuinely hard problems |
+| **Claude Opus** | Deep reasoning, hard bugs, complex multi-file refactors, architecture decisions | Trivial edits and quick questions (use Haiku or MAI Code Flash) | Anthropic's most capable model, but also the slowest and most expensive, so reserve it for genuinely hard problems |
 | **Claude Sonnet** | General-purpose coding and agentic, multi-step tasks, balanced everyday work | Very complex architecture-level reasoning (use Opus), trivial one-liners (use Haiku) | A strong all-round choice with a good balance of quality and cost |
 | **Claude Haiku** | Fast, lightweight tasks: small functions, syntax questions, quick explanations, prototyping | Complex reasoning and large refactors (use Opus or Sonnet) | The fastest and cheapest Claude model, good for high-frequency small requests |
-| **MAI Code** | Fast, adaptive everyday coding, strong instruction-following, multi-turn development workflows | Long, complex reasoning chains and large-scale refactors (use Opus or Sonnet) | Microsoft's coding family. The Flash variants are fast and concise; MAI Code 2 handles heavier work |
+| **MAI Code** | Fast, adaptive everyday coding, strong instruction-following, multi-turn development workflows | Long, complex reasoning chains and large-scale refactors (use Opus or Sonnet) | Microsoft's coding family. The Flash variants are fast and concise |
 
 Model names and their exact strengths change often. The models made available to Defra are periodically reviewed by Principal Developers, who add new models and remove outdated ones as the landscape evolves. See [GitHub's AI model comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison) for the current, detailed picture. If a model you rely on has been removed, or you would like a new one made available, raise it in the [#github-support](https://defra-digital.slack.com/archives/C015VCNLKFE) Slack channel.
 
