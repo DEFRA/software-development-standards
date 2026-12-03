@@ -1,6 +1,6 @@
 # Managing Application Credentials
 
-Following good security practice, you must never store credentials in your application code.
+Following good security practice, you must never store credentials in your application code or in any repository, public or private.
 
 This guide provides some best practice to help you manage credentials safely and securely. It supports the [open code and data protection standards](../standards/open_code_data_protection_standards.md).
 
@@ -29,6 +29,12 @@ You can then use the cloud service's native libraries in your code to read crede
 
 You should continue to use environment variables for configuration that affects application behaviour, such as feature toggles.
 Pulling values from cloud secret stores should be limited to credentials.
+
+## Do not store credentials in private repositories
+
+A private repository is not a secret store. Do not use one to hold credentials, including a dedicated "config" or "secrets" repository that other services clone or pull from. The [open code and data protection standards](../standards/open_code_data_protection_standards.md#a-private-repository-is-not-a-secret-store) explain why.
+
+If you need configuration that is shared between services, keep the non-sensitive values in the repository and the credentials in a cloud secret store. Refer to each credential by its name in the secret store, and let the platform inject the value at deployment or your application read it at runtime, as described above.
 
 ## Changes to credentials
 
