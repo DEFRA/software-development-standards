@@ -165,7 +165,7 @@ Model names and their exact strengths change often. The models made available to
 - **Check your own usage.** Your GitHub profile settings ([github.com/settings/copilot](https://github.com/settings/copilot)) show your individual premium request and usage figures, so you can see how your habits track over time.
 - **Use instructions and skills** (see below) so you do not have to re-explain your standards every time.
 
-> **Sustainability note.** Copilot Fusion on Standard, with lean context, is the most efficient default: it only calls stronger models when a task needs them. High and Max add extra model calls and use more shared credits, so reserve them for work that genuinely benefits. If you pick a model yourself, using Opus for a one-line change wastes credits and delivers no better result than Haiku, GPT Luna or MAI Code Flash.
+> **Sustainability note.** Copilot Fusion on Standard, with lean context, is the most efficient default: it only calls stronger models when a task needs them. High and Max add extra model calls and use more shared credits, so reserve them for work that genuinely benefits. If you pick a model yourself, using Opus for a one-line change wastes credits and delivers no better result than Haiku or MAI Code Flash.
 
 ## Using Plan mode
 
